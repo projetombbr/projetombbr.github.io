@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora MB | Mobilidade Brasil</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#092b35;color:#fff;font-family:Arial,sans-serif;line-height:1.6}
+main{max-width:1050px;margin:auto;padding:20px}
+header{text-align:center;padding:25px 0}
+.logo{font-size:58px;font-weight:bold;color:#36d6bb;letter-spacing:-4px}
+h1{font-size:32px;margin:5px 0}
+h2{font-size:21px}
+h3{margin-top:0}
+.subtitle{color:#b8d8dc}
+.panel,.vehicle{background:#123e49;border:1px solid #32606a;border-radius:14px;padding:20px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.general{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+label{display:block;font-size:14px;margin-top:12px}
+input,select{width:100%;padding:12px;margin-top:5px;border:1px solid #527982;border-radius:7px;background:#082b35;color:white;font-size:16px}
+button{width:100%;padding:15px;background:#36d6bb;color:#092b35;border:0;border-radius:8px;font-weight:bold;font-size:17px;cursor:pointer}
+button:hover{background:#70e6d1}
+.gas{border-top:4px solid #ffb454}
+.hybrid{border-top:4px solid #8ad477}
+.electric{border-top:4px solid #36d6bb}
+.result{font-size:27px;color:#36d6bb;font-weight:bold}
+small{color:#b8d8dc}
+a{color:#70e6d1}
+footer{text-align:center;font-size:13px;padding:25px 0}
+#error{color:#ffb5a7}
+#results{display:none}
+@media(max-width:700px){
+.grid,.general{grid-template-columns:1fr}
+h1{font-size:26px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo">MB</div>
+<strong>PROJETO MB — MOBILIDADE BRASIL</strong>
+<h1>Calculadora MB</h1>
+<p class="subtitle">Sua cidade. Seus preços. Suas escolhas.</p>
+<p>Compare os custos de energia de veículos a combustão, híbridos e elétricos.</p>
+<small>Gratuita, independente e sem cadastro | Versão 0.2</small>
+</header>
+
+<form id="calculator">
+<section class="panel">
+<h2>1. Seu perfil de utilização</h2>
+<label>Cidade (opcional)
+<input type="text" placeholder="Sua cidade">
+</label>
+<div class="general">
+<label>Orçamento disponível (R$)
+<input id="budget" type="number" min="0" step="any" value="50" required>
+</label>
+<label>Quilometragem mensal (km)
+<input id="monthly" type="number" min="0" step="any" placeholder="Ex.: 1000" required>
+</label>
+</div>
+</section>
+
+<h2>2. Dados dos veículos</h2>
+<div class="grid">
+
+<section class="vehicle gas">
+<h3>⛽ Combustão</h3>
+<label>Modelo do veículo
+<input id="nameG" placeholder="Modelo">
+</label>
+<label>Combustível
+<select>
+<option>Gasolina</option>
+<option>Etanol</option>
+<option>Diesel</option>
+</select>
+</label>
+<label>Preço por litro (R$)
+<input id="priceG" type="number" min="0.01" step="any" required>
+</label>
+<label>Consumo (km/L)
+<input id="effG" type="number" min="0.01" step="any" required>
+</label>
+<label>Preço de aquisição (R$) — opcional
+<input id="buyG" type="number" min="0" step="any">
+</label>
+</section>
+
+<section class="vehicle hybrid">
+<h3>🌿 Híbrido convencional</h3>
+<label>Modelo do veículo
+<input id="nameH" placeholder="Modelo">
+</label>
+<label>Combustível
+<select>
+<option>Gasolina</option>
+<option>Etanol</option>
+<option>Diesel</option>
+</select>
+</label>
+<label>Preço por litro (R$)
+<input id="priceH" type="number" min="0.01" step="any" required>
+</label>
+<label>Consumo (km/L)
+<input id="effH" type="number" min="0.01" step="any" required>
+</label>
+<label>Preço de aquisição (R$) — opcional
+<input id="buyH" type="number" min="0" step="any">
+</label>
+</section>
+
+<section class="vehicle electric">
+<h3>⚡ Elétrico</h3>
+<label>Modelo do veículo
+<input id="nameE" placeholder="Modelo">
+</label>
+<label>Preço da energia (R$/kWh)
+<input id="priceE" type="number" min="0.01" step="any" required>
+</label>
+<label>Unidade de consumo
+<select id="unitE">
+<option value="km">km/kWh</option>
+<option value="kwh">kWh/100 km</option>
+<option value="mj">MJ/km</option>
+</select>
+</label>
+<label>Consumo energético
+<input id="effE" type="number" min="0.001" step="any" required>
+</label>
+<label>Perdas de recarga (%)
+<input id="loss" type="number" min="0" max="99" step="any" value="0" required>
+</label>
+<small>Use zero se o consumo já incluir as perdas de recarga.</small>
+<label>Preço de aquisição (R$) — opcional
+<input id="buyE" type="number" min="0" step="any">
+</label>
+</section>
+</div>
+
+<section class="panel">
+<label>Fonte dos dados e condições de consumo (opcional)
+<input placeholder="Ex.: Inmetro, ciclo urbano, data da consulta">
+</label>
+<p><small>Compare dados obtidos em condições equivalentes.</small></p>
+<button type="submit">CALCULAR E COMPARAR</button>
+<p id="error" role="alert"></p>
+</section>
+</form>
+
+<section id="results" aria-live="polite">
+<h2>3. Resultados da simulação</h2>
+<div id="cards" class="grid"></div>
+<section class="panel">
+<h2>Comparativo de economia energética</h2>
+<div id="comparison"></div>
+</section>
+</section>
+
+<section class="panel">
+<h2>Metodologia e limites</h2>
+<p>Combustão e híbridos: custo por km = preço do litro dividido pelo consumo em km/L.</p>
+<p>Elétricos: custo por km = tarifa de energia multiplicada pelo consumo em kWh/km. Para converter MJ/km em kWh/km, divide-se por 3,6.</p>
+<p>Quando aplicável, o consumo da bateria é dividido pela eficiência da recarga (1 menos a fração de perdas).</p>
+<p>Distância possível = orçamento dividido pelo custo por km. Gasto mensal = quilometragem mensal multiplicada pelo custo por km. Gasto anual = gasto mensal multiplicado por 12.</p>
+<p>Os resultados são simulações matemáticas, não testes próprios de rodagem. Dependem dos dados informados pelo usuário.</p>
+<p>Não estão incluídos manutenção, seguro, tributos, financiamento, depreciação ou outros custos de propriedade.</p>
+<p>O prazo de compensação considera apenas a diferença de aquisição e a economia energética constante, sem juros. Híbridos plug-in em uso misto não são contemplados nesta versão.</p>
+<p>Os dados são processados localmente no navegador, sem envio pelo código desta ferramenta.</p>
+<p>Referências para consulta de dados:</p>
+<p>
+<a href="https://www.gov.br/inmetro/" target="_blank" rel="noopener noreferrer">Inmetro</a> ·
+<a href="https://www.gov.br/anp/" target="_blank" rel="noopener noreferrer">ANP</a> ·
+<a href="https://www.gov.br/aneel/" target="_blank" rel="noopener noreferrer">ANEEL</a>
+</p>
+<small>Não utilizamos preços ou índices de consumo oficiais pré-carregados. Consulte as fontes e informe seus próprios valores.</small>
+</section>
+
+<footer>
+<strong>Idealização e concepção: José Soares Neto</strong><br>
+Desenvolvimento com auxílio de IA · © 2026 Projeto MB
+<p><a href="https://www.instagram.com/projetombbr/" target="_blank" rel="noopener noreferrer">@projetombbr</a></p>
+<p>Sua cidade. Seus preços. Suas escolhas.</p>
+<strong>Sem fanatismo. Sem preconceitos. Com informação.</strong>
+</footer>
+</main>
+
+<script>
+const el=id=>document.getElementById(id);
+const num=id=>el(id).valueAsNumber;
+const fmt=(n,d=2)=>n.toLocaleString('pt-BR',{
+minimumFractionDigits:d,maximumFractionDigits:d
+});
+const money=n=>'R$ '+fmt(n);
+
+el('calculator').addEventListener('submit',function(event){
+event.preventDefault();
+el('error').textContent='';
+el('results').style.display='none';
+
+const budget=num('budget');
+const monthly=num('monthly');
+const gas=num('priceG')/num('effG');
+const hybrid=num('priceH')/num('effH');
+
+let energy=num('effE');
+const unit=el('unitE').value;
+if(unit==='km') energy=1/energy;
+if(unit==='kwh') energy=energy/100;
+if(unit==='mj') energy=energy/3.6;
+
+energy=energy/(1-num('loss')/100);
+const electric=energy*num('priceE');
+
+const vehicles=[
+{type:'Combustão',name:el('nameG').value,cost:gas,buy:num('buyG'),css:'gas'},
+{type:'Híbrido',name:el('nameH').value,cost:hybrid,buy:num('buyH'),css:'hybrid'},
+{type:'Elétrico',name:el('nameE').value,cost:electric,buy:num('buyE'),css:'electric'}
+];
+
+if(!vehicles.every(v=>Number.isFinite(v.cost)&&v.cost>0&&Number.isFinite(budget/v.cost)&&Number.isFinite(v.cost*monthly*12))){
+el('error').textContent='Confira os valores informados.';
+return;
+}
+
+el('cards').replaceChildren();
+
+vehicles.forEach(v=>{
+const card=document.createElement('article');
+card.className='vehicle '+v.css;
+const title=document.createElement('h3');
+title.textContent=v.type+(v.name?' — '+v.name:'');
+card.appendChild(title);
+
+const data=[
+['Distância com seu orçamento',fmt(budget/v.cost,1)+' km'],
+['Custo por km','R$ '+fmt(v.cost,3)],
+['Gasto mensal',money(v.cost*monthly)],
+['Gasto anual',money(v.cost*monthly*12)]
+];
+
+data.forEach(([label,value])=>{
+const caption=document.createElement('small');
+caption.textContent=label;
+const result=document.createElement('div');
+result.className='result';
+result.textContent=value;
+card.append(caption,result);
+});
+
+el('cards').appendChild(card);
+});
+
+const comparison=el('comparison');
+comparison.replaceChildren();
+
+function paragraph(text){
+const p=document.createElement('p');
+p.textContent=text;
+comparison.appendChild(p);
+}
+
+const best=vehicles.reduce((a,b)=>a.cost<=b.cost?a:b);
+paragraph('Menor custo energético por km: '+best.type+'.');
+
+vehicles.slice(1).forEach(v=>{
+const saving=gas-v.cost;
+const annual=saving*monthly*12;
+const percent=saving/gas*100;
+
+paragraph(v.type+' em relação à combustão: '+(saving>=0?'economia':'acréscimo')+' de '+fmt(Math.abs(percent),1)+'% por km e '+money(Math.abs(annual))+' por ano.');
+
+if(Number.isFinite(v.buy)&&Number.isFinite(vehicles[0].buy)&&v.buy>0&&vehicles[0].buy>0){
+const difference=v.buy-vehicles[0].buy;
+if(difference>0&&saving>0&&monthly>0){
+paragraph('Prazo estimado de compensação — '+v.type+': '+fmt(difference/(saving*monthly),1)+' meses.');
+}else if(difference<=0){
+paragraph(v.type+': não há preço de aquisição adicional a compensar.');
+}else{
+paragraph(v.type+': não há compensação energética nas condições informadas.');
+}
+}
+});
+
+el('results').style.display='block';
+el('results').scrollIntoView({behavior:'smooth'});
+});
+</script>
+</body>
+</html>
